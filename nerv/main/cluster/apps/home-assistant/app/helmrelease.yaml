@@ -56,63 +56,7 @@ spec:
               allowPrivilegeEscalation: false
               capabilities:
                 drop: ["ALL"]
-          code-server:
-            image:
-              repository: ghcr.io/coder/code-server
-              tag: 4.146.0@sha256:fc708b18f6c613b5a9d00f1d1801e58376d3df9c5b5de77f5c02d67b711f99c9
-            env:
-              TZ: UTC
-              PASSWORD:
-                valueFrom:
-                  secretKeyRef:
-                    name: home-assistant-code-server
-                    key: password
-            args:
-              - --auth
-              - password
-              - --user-data-dir
-              - /config/.vscode
-              - --extensions-dir
-              - /config/.vscode
-              - --port
-              - "8080"
-              - /config
-            resources:
-              requests:
-                cpu: 50m
-                memory: 256Mi
-              limits:
-                memory: 1Gi
-            securityContext:
-              runAsUser: 1000
-              runAsGroup: 1000
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop: ["ALL"]
         initContainers:
-          install-hacs:
-            image:
-              repository: busybox
-              tag: 1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
-            command:
-              - /bin/sh
-              - -c
-            args:
-              - |
-                HACS_VERSION="2.0.5"
-                mkdir -p /config/custom_components/hacs
-                rm -rf /config/custom_components/hacs
-                wget -qO- "https://github.com/hacs/integration/releases/download/$${HACS_VERSION}/hacs.zip" | unzip -d /config/custom_components/hacs -
-            resources:
-              requests:
-                cpu: 10m
-                memory: 64Mi
-              limits:
-                memory: 128Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop: ["ALL"]
           copy-config:
             image:
               repository: busybox
@@ -136,6 +80,65 @@ spec:
               capabilities:
                 drop: ["ALL"]
 
+      # Separate pod on the normal pod network, so the editor does not share
+      # HA's host network namespace and is covered by Cilium policies.
+      # Co-located with HA because the config volume is ReadWriteOnce.
+      code-server:
+        pod:
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/instance: home-assistant
+                      app.kubernetes.io/controller: home-assistant
+                  topologyKey: kubernetes.io/hostname
+        containers:
+          app:
+            image:
+              repository: ghcr.io/coder/code-server
+              tag: 4.146.0@sha256:fc708b18f6c613b5a9d00f1d1801e58376d3df9c5b5de77f5c02d67b711f99c9
+            env:
+              TZ: UTC
+              PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: home-assistant-code-server
+                    key: password
+            args:
+              - --auth
+              - password
+              - --disable-telemetry
+              - --user-data-dir
+              - /config/.vscode
+              - --extensions-dir
+              - /config/.vscode
+              - --port
+              - "8080"
+              - /config
+            probes:
+              liveness: &code-server-probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness: *code-server-probes
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+
     service:
       app:
         controller: home-assistant
@@ -143,7 +146,7 @@ spec:
           http:
             port: 8123
       code-server:
-        controller: home-assistant
+        controller: code-server
         ports:
           http:
             port: 8080
@@ -185,3 +188,13 @@ spec:
           home-assistant:
             copy-config:
               - path: /configfiles
+      code-server-scratch:
+        enabled: true
+        type: emptyDir
+        advancedMounts:
+          code-server:
+            app:
+              - path: /tmp
+                subPath: tmp
+              - path: /home/coder
+                subPath: home
