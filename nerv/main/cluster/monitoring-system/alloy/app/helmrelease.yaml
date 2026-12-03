@@ -18,8 +18,8 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age194r4u78jlkcg3waxh5ddpwe6y0pwenuhk9avnkmc3huzcpf26d0spa3ggf
     encrypted_regex: ((?i)(pass($|word)|claim|secret($|[^N])|key|token|^data$|^stringData|^databaseUrl))
-    lastmodified: "2026-11-24T16:28:20Z"
-    mac: ENC[AES256_GCM,data:kGipADVajwz4Xso+2a3VILxDZxitg8MRbegPXkJlXqsn6l3NORKxBHfvbgEV3WCmXOTV3j6DRIEItemcgVL3CsqUh8aufTKOuBUAYxB53CberiapbccHndDB2uQSwW6G8G2iJts503prK3lcoX6yNoaydtcaszmbxlNTeb2g/Qw=,iv:m4l60WN7XI2CqHJkJziZ+tYd7hoYIYU99y5eoYPXtYg=,tag:ywTvUMY2S73hipiYm9UUJQ==,type:str]
+    lastmodified: "2026-12-03T20:33:25Z"
+    mac: ENC[AES256_GCM,data:3xq4ivt15uL0mEObHuMM1L5zDSVeJl18C+MHdmed6F33RgwnVobJIwsRROIvFJAHS8RrjBMdp16hu8kqHWf5N/bS8wFtz7jelpcx+s7joPeeEjbZYDEUBiO11aQAIJfbH8eks8K+dJJ2zbV9yw5RuDM/egtSepUf0E7y0EqOnxM=,iv:KqBrxZ6OXVpP5LSKRWA/QhDQ6o05ICU0jWX/laY3fUs=,tag:QDfyM38S3Lw3jLdNkoP8ew==,type:str]
     version: 3.13.3
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.ok8.sh/helm.toolkit.fluxcd.io/helmrelease_v2.json
@@ -32,7 +32,7 @@ spec:
     chart:
         spec:
             chart: k8s-monitoring
-            version: 4.6.1
+            version: 4.6.2
             sourceRef:
                 kind: HelmRepository
                 name: grafana
@@ -152,6 +152,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age194r4u78jlkcg3waxh5ddpwe6y0pwenuhk9avnkmc3huzcpf26d0spa3ggf
     encrypted_regex: ((?i)(pass($|word)|claim|secret($|[^N])|key|token|^data$|^stringData|^databaseUrl))
-    lastmodified: "2026-11-24T16:28:20Z"
-    mac: ENC[AES256_GCM,data:kGipADVajwz4Xso+2a3VILxDZxitg8MRbegPXkJlXqsn6l3NORKxBHfvbgEV3WCmXOTV3j6DRIEItemcgVL3CsqUh8aufTKOuBUAYxB53CberiapbccHndDB2uQSwW6G8G2iJts503prK3lcoX6yNoaydtcaszmbxlNTeb2g/Qw=,iv:m4l60WN7XI2CqHJkJziZ+tYd7hoYIYU99y5eoYPXtYg=,tag:ywTvUMY2S73hipiYm9UUJQ==,type:str]
+    lastmodified: "2026-12-03T20:33:25Z"
+    mac: ENC[AES256_GCM,data:3xq4ivt15uL0mEObHuMM1L5zDSVeJl18C+MHdmed6F33RgwnVobJIwsRROIvFJAHS8RrjBMdp16hu8kqHWf5N/bS8wFtz7jelpcx+s7joPeeEjbZYDEUBiO11aQAIJfbH8eks8K+dJJ2zbV9yw5RuDM/egtSepUf0E7y0EqOnxM=,iv:KqBrxZ6OXVpP5LSKRWA/QhDQ6o05ICU0jWX/laY3fUs=,tag:QDfyM38S3Lw3jLdNkoP8ew==,type:str]
     version: 3.13.3
