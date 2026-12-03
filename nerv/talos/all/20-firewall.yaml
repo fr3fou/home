@@ -104,10 +104,25 @@ ingress:
 ---
 apiVersion: v1alpha1
 kind: NetworkRuleConfig
-name: home-assistant-tcp
+name: home-assistant-http
+# Web UI/API: only Envoy reaches it (pod IPs on the same node, node IPs when
+# masqueraded from another node). LAN clients go through the gateway, so the
+# login rate limit and TLS always apply.
 portSelector:
   ports:
     - 8123
+  protocol: tcp
+ingress:
+  - subnet: 192.168.1.11/32
+  - subnet: 192.168.1.12/32
+  - subnet: 192.168.1.13/32
+  - subnet: 10.244.0.0/16
+---
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: home-assistant-tcp
+portSelector:
+  ports:
     - 18555
     - 21064
   protocol: tcp
@@ -141,16 +156,3 @@ portSelector:
   protocol: udp
 ingress:
   - subnet: 192.168.0.0/23
----
-apiVersion: v1alpha1
-kind: NetworkRuleConfig
-name: home-assistant-code-server
-portSelector:
-  ports:
-    - 8080
-  protocol: tcp
-ingress:
-  - subnet: 192.168.1.11/32
-  - subnet: 192.168.1.12/32
-  - subnet: 192.168.1.13/32
-  - subnet: 10.244.0.0/16
