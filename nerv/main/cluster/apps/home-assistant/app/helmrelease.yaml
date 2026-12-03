@@ -153,8 +153,9 @@ spec:
         hostnames:
           - home.nerv.id
         parentRefs:
-          - name: internal
+          - name: external
             namespace: networking-system
+            sectionName: https
         rules:
           - backendRefs:
               - name: home-assistant-app

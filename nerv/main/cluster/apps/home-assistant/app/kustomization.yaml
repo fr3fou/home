@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - helmrelease.yaml
   - pvc.yaml
+  - ratelimit.yaml
   - secret.yaml
   - code-server-secret.yaml
 configMapGenerator:

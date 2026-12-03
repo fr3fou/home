@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.ok8.sh/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+# Throttles password and TOTP attempts per client IP. HA's own IP ban
+# (login_attempts_threshold, set in Settings > System > Network) is the second layer.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: home-assistant-login-ratelimit
+spec:
+  mergeType: StrategicMerge
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: home-assistant-app
+  rateLimit:
+    global:
+      rules:
+        - clientSelectors:
+            - path:
+                type: PathPrefix
+                value: /auth/login_flow
+              methods:
+                - value: POST
+              sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 10
+            unit: Minute
