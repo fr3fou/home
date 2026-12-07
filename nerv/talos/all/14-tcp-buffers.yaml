@@ -1,0 +1,9 @@
+# Larger TCP buffers so a single flow can fill the 1 Gbps uplink to distant peers.
+# The default tcp_wmem max (4 MiB) allows ~2 MiB in flight, capping one upload
+# at ~500 Mbps at 32 ms RTT (measured to NL). Pods inherit these at creation.
+machine:
+  sysctls:
+    net.ipv4.tcp_wmem: "4096 16384 16777216"
+    net.ipv4.tcp_rmem: "4096 131072 33554432"
+    net.core.wmem_max: "16777216"
+    net.core.rmem_max: "33554432"
