@@ -29,7 +29,7 @@ spec:
               allowPrivilegeEscalation: false
             image:
               repository: ghcr.io/stefanprodan/podinfo
-              tag: 6.17.0@sha256:fa2f27c1a8561097e5144bfc0853eba6054d743b68b03de4cad4675616ddefb0
+              tag: 7.0.0@sha256:c65807f0db417acb213e4e982c1be730f93a58f34a06ff5115c81b0fc0fa8ddf
             env:
               TZ: UTC
             probes:
