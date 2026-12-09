@@ -1,4 +1,4 @@
-# Grafana Cloud alerting (monyu.grafana.net)
+# Grafana Cloud alerting
 
 Alerts go to the Telegram forum group **nerv alerts** via @AntonHomeLabBot, one topic per area
 (thread IDs in `telegram-topics.yaml`). Secrets (bot token, chat ID) are **not** in git: they live
@@ -23,7 +23,7 @@ Custom rules are Grafana-managed because the Mimir ruler is over its rule-group 
 
 New custom rules: add a `category` label and a short `summary` annotation (≤160 chars shown).
 
-## External checks (Better Stack, team t188456)
+## External checks (Better Stack)
 
 Configured in the Better Stack UI (free plan, 3-minute checks, email to the primary responder):
 

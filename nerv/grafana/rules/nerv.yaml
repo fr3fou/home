@@ -1,4 +1,4 @@
-# Grafana-managed alert rules, folder "nerv" (monyu.grafana.net).
+# Grafana-managed alert rules, folder "nerv".
 # The Mimir ruler is over its rule-group limit (Asserts uses ~95/85), so custom rules live in
 # Grafana and notify through Grafana's own Alertmanager (contact points nerv-*, policy tree
 # mirrors ../alertmanager/alertmanager.yaml).

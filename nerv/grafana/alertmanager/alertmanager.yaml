@@ -1,4 +1,4 @@
-# Grafana Cloud (monyu) Mimir Alertmanager config — datasource grafanacloud-ngalertmanager.
+# Grafana Cloud Mimir Alertmanager config — datasource grafanacloud-ngalertmanager.
 # BOT_TOKEN and ${TELEGRAM_CHAT_ID} are placeholders — real values live only in Grafana / ~/.config/nerv-alerts.env.
 # Applied via POST /api/alertmanager/grafanacloud-ngalertmanager/config/api/v1/alerts
 # together with template nerv.tmpl. BOT_TOKEN is @AntonHomeLabBot's token (kept only in Grafana).
