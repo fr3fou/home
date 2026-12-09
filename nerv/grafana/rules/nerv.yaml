@@ -132,6 +132,70 @@ groups:
         labels: {severity: warning, category: storage}
         summary: '{{ $labels.namespace }}/{{ $labels.cronjob }} last succeeded {{ humanizeDuration $values.A.Value }} ago.'
 
+      # Longhorn / CNPG: metrics from Alloy's allowlisted "nerv_storage" scrape (job longhorn / cnpg).
+      - uid: nerv-longhorn-degraded
+        title: NervLonghornVolumeDegraded
+        expr: max by (volume, pvc, pvc_namespace) (longhorn_volume_robustness)  # 1 healthy, 2 degraded, 3 faulted
+        op: eq
+        value: 2
+        for: 15m
+        labels: {severity: warning, category: storage}
+        summary: Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is degraded (missing replicas).
+
+      - uid: nerv-longhorn-faulted
+        title: NervLonghornVolumeFaulted
+        expr: max by (volume, pvc, pvc_namespace) (longhorn_volume_robustness)
+        op: eq
+        value: 3
+        for: 2m
+        labels: {severity: critical, category: storage}
+        summary: Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is FAULTED.
+
+      - uid: nerv-longhorn-node-down
+        title: NervLonghornNodeNotReady
+        expr: min by (node) (longhorn_node_status{condition="ready"})
+        op: lt
+        value: 1
+        for: 10m
+        labels: {severity: warning, category: storage}
+        summary: Longhorn node {{ $labels.node }} is not ready.
+
+      - uid: nerv-longhorn-disk-full
+        title: NervLonghornDiskFull
+        expr: max by (node, disk) (longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes)
+        op: gt
+        value: 0.85
+        for: 30m
+        labels: {severity: warning, category: storage}
+        summary: Longhorn disk on {{ $labels.node }} is {{ humanizePercentage $values.A.Value }} full.
+
+      - uid: nerv-cnpg-instance-down
+        title: NervPostgresInstanceDown
+        expr: min by (pod) (up{job="cnpg"})
+        op: lt
+        value: 1
+        for: 5m
+        labels: {severity: critical, category: storage}
+        summary: Postgres instance {{ $labels.pod }} metrics endpoint is down.
+
+      - uid: nerv-cnpg-replication-lag
+        title: NervPostgresReplicationLag
+        expr: max by (pod) (cnpg_pg_replication_lag)
+        op: gt
+        value: 300
+        for: 10m
+        labels: {severity: warning, category: storage}
+        summary: Postgres replica {{ $labels.pod }} is {{ humanizeDuration $values.A.Value }} behind.
+
+      - uid: nerv-cnpg-replicas-missing
+        title: NervPostgresReplicasMissing
+        expr: max(cnpg_pg_replication_streaming_replicas and on(pod) cnpg_pg_replication_in_recovery == 0)
+        op: lt
+        value: 2
+        for: 15m
+        labels: {severity: warning, category: storage}
+        summary: Postgres primary has only {{ $values.A.Value }} of 2 streaming replicas.
+
   - name: nerv-services
     rules:
       - uid: nerv-endpoint-down
