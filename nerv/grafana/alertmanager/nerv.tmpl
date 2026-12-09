@@ -1,0 +1,23 @@
+{{/* Compact Telegram (HTML) messages for the "nerv alerts" forum group. No URLs, no label dumps, max 10 lines. */}}
+
+{{ define "nerv.esc" }}{{ . | reReplaceAll "&" "&amp;" | reReplaceAll "<" "&lt;" | reReplaceAll ">" "&gt;" }}{{ end }}
+
+{{ define "nerv.target" -}}
+{{ if or (eq .Labels.job "integrations/node_exporter") (not .Labels.namespace) -}}
+{{ or .Labels.node .Labels.instance "nerv" }}
+{{- else -}}
+{{ .Labels.namespace }}{{ with (or .Labels.persistentvolumeclaim .Labels.pod .Labels.deployment .Labels.statefulset .Labels.daemonset .Labels.job_name) }}/{{ . }}{{ end }}
+{{- end }}{{ with .Labels.mountpoint }} {{ . }}{{ end -}}
+{{ end }}
+
+{{ define "nerv.message" -}}
+{{ if eq .Status "firing" }}{{ if eq .CommonLabels.severity "critical" }}🔴{{ else }}🟠{{ end }}{{ else }}✅{{ end }} <b>{{ .CommonLabels.alertname }}</b>
+{{- if gt (len .Alerts) 1 }} · {{ len .Alerts.Firing }} firing{{ if .Alerts.Resolved }}, {{ len .Alerts.Resolved }} ok{{ end }}{{ end }}
+{{- range $i, $a := .Alerts }}{{ if lt $i 10 }}
+{{ if eq $a.Status "firing" }}•{{ else }}✓{{ end }} <code>{{ template "nerv.target" $a }}</code>
+{{- $s := or $a.Annotations.summary $a.Annotations.message $a.Annotations.description }}
+{{- with $s }} — {{ template "nerv.esc" (. | reReplaceAll "(?s)^(.{160}).+$" "$1…") }}{{ end }}
+{{- end }}{{ end }}
+{{- if gt (len .Alerts) 10 }}
+… +more{{ end }}
+{{- end }}

@@ -1,0 +1,76 @@
+# Grafana Cloud (monyu) Mimir Alertmanager config — datasource grafanacloud-ngalertmanager.
+# BOT_TOKEN and ${TELEGRAM_CHAT_ID} are placeholders — real values live only in Grafana / ~/.config/nerv-alerts.env.
+# Applied via POST /api/alertmanager/grafanacloud-ngalertmanager/config/api/v1/alerts
+# together with template nerv.tmpl. BOT_TOKEN is @AntonHomeLabBot's token (kept only in Grafana).
+#
+# Telegram forum "nerv alerts" topics: critical=2 nodes=3 services=4 storage=5 media=6
+global:
+  resolve_timeout: 5m
+
+templates:
+  - nerv.tmpl
+
+route:
+  receiver: tg-services
+  group_by: [alertname, cluster, namespace]
+  group_wait: 1m
+  group_interval: 10m
+  repeat_interval: 12h
+  routes:
+    # Asserts app rules duplicate the k8s/node mixins and add anomaly/"amend" noise.
+    - receiver: blackhole
+      matchers: ['asserts_alert_category=~".+"']
+    # Info-level (NodeHasRebooted, CPUThrottlingHigh, KubeNodePressure, quotas…) and overcommit noise.
+    - receiver: blackhole
+      matchers: ['severity=~"info|none"']
+    - receiver: blackhole
+      matchers: ['alertname=~"KubeCPUOvercommit|KubeMemoryOvercommit|KubeCPUQuotaOvercommit|KubeMemoryQuotaOvercommit|InfoInhibitor|Watchdog"']
+
+    - receiver: tg-critical
+      matchers: ['severity="critical"']
+      group_wait: 30s
+      repeat_interval: 4h
+
+    # Explicit category label (custom nerv rules) wins over name-based guesses.
+    - receiver: tg-nodes
+      matchers: ['category="nodes"']
+    - receiver: tg-storage
+      matchers: ['category="storage"']
+    - receiver: tg-services
+      matchers: ['category="services"']
+
+    - receiver: tg-storage
+      matchers: ['namespace="longhorn-system"']
+    - receiver: tg-storage
+      matchers: ['alertname=~"KubePersistentVolume.*|NodeFilesystem.*|NodeRAID.*|NodeDiskIOSaturation|Longhorn.*|CNPG.*|Postgres.*|Volsync.*|Backup.*"']
+    - receiver: tg-nodes
+      matchers: ['alertname=~"Node.*|KubeNode.*|Kubelet.*|KubeVersionMismatch|KubeAPI.*|KubeAggregatedAPI.*|KubeClient.*|Etcd.*|Talos.*|Proxmox.*"']
+
+inhibit_rules:
+  - source_matchers: ['severity="critical"']
+    target_matchers: ['severity="warning"']
+    equal: [alertname, cluster, namespace, instance, persistentvolumeclaim]
+  # A down/unreachable node explains everything else on it.
+  - source_matchers: ['alertname=~"KubeNodeNotReady|KubeNodeUnreachable"']
+    target_matchers: ['alertname!~"KubeNodeNotReady|KubeNodeUnreachable"']
+    equal: [cluster, node]
+
+receivers:
+  - name: blackhole
+  - name: tg-critical
+    telegram_configs:
+      - bot_token: BOT_TOKEN
+        chat_id: ${TELEGRAM_CHAT_ID}
+        message_thread_id: 2
+        parse_mode: HTML
+        send_resolved: true
+        message: '{{ template "nerv.message" . }}'
+  - name: tg-nodes
+    telegram_configs:
+      - {bot_token: BOT_TOKEN, chat_id: ${TELEGRAM_CHAT_ID}, message_thread_id: 3, parse_mode: HTML, send_resolved: true, message: '{{ template "nerv.message" . }}'}
+  - name: tg-services
+    telegram_configs:
+      - {bot_token: BOT_TOKEN, chat_id: ${TELEGRAM_CHAT_ID}, message_thread_id: 4, parse_mode: HTML, send_resolved: true, message: '{{ template "nerv.message" . }}'}
+  - name: tg-storage
+    telegram_configs:
+      - {bot_token: BOT_TOKEN, chat_id: ${TELEGRAM_CHAT_ID}, message_thread_id: 5, parse_mode: HTML, send_resolved: true, message: '{{ template "nerv.message" . }}'}

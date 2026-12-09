@@ -1,0 +1,92 @@
+# Proxmox hypervisors run Debian's prometheus-node-exporter (minimal collectors: hwmon, meminfo,
+# loadavg, filesystem, textfile with the nvme + smartmon timers), listening on the LAN IP only.
+# One selector-less Service per host so Alloy's annotation autodiscovery scrapes each separately.---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pve-melchior-01
+  annotations:
+    k8s.grafana.com/scrape: "true"
+    k8s.grafana.com/job: proxmox-hosts
+    k8s.grafana.com/instance: pve-melchior-01
+    k8s.grafana.com/metrics.scrapeInterval: 60s
+spec:
+  type: ClusterIP
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: 9100
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: pve-melchior-01
+  labels:
+    kubernetes.io/service-name: pve-melchior-01
+addressType: IPv4
+ports:
+  - name: metrics
+    port: 9100
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.1.1"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pve-balthasar-02
+  annotations:
+    k8s.grafana.com/scrape: "true"
+    k8s.grafana.com/job: proxmox-hosts
+    k8s.grafana.com/instance: pve-balthasar-02
+    k8s.grafana.com/metrics.scrapeInterval: 60s
+spec:
+  type: ClusterIP
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: 9100
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: pve-balthasar-02
+  labels:
+    kubernetes.io/service-name: pve-balthasar-02
+addressType: IPv4
+ports:
+  - name: metrics
+    port: 9100
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.1.2"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pve-casper-03
+  annotations:
+    k8s.grafana.com/scrape: "true"
+    k8s.grafana.com/job: proxmox-hosts
+    k8s.grafana.com/instance: pve-casper-03
+    k8s.grafana.com/metrics.scrapeInterval: 60s
+spec:
+  type: ClusterIP
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: 9100
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: pve-casper-03
+  labels:
+    kubernetes.io/service-name: pve-casper-03
+addressType: IPv4
+ports:
+  - name: metrics
+    port: 9100
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.1.3"]

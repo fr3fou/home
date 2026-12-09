@@ -1,0 +1,155 @@
+# Grafana-managed alert rules, folder "nerv" (monyu.grafana.net).
+# The Mimir ruler is over its rule-group limit (Asserts uses ~95/85), so custom rules live in
+# Grafana and notify through Grafana's own Alertmanager (contact points nerv-*, policy tree
+# mirrors ../alertmanager/alertmanager.yaml).
+#
+# Applied per group via PUT /api/v1/provisioning/folder/nerv/rule-groups/<group>
+# Each rule becomes: A = instant PromQL on grafanacloud-prom, B = threshold(A <op> value).
+# `category` → Telegram topic (nodes | storage | services); severity=critical → Critical topic.
+# noDataState defaults to OK (an empty result means healthy / not yet scraped).
+groups:
+  - name: nerv-health
+    rules:
+      - uid: nerv-cluster-not-reporting
+        title: NervClusterNotReporting
+        expr: absent_over_time(up{cluster="nerv", job="integrations/kubernetes/kubelet"}[10m])
+        op: gt
+        value: 0
+        for: 5m
+        labels: {severity: critical, category: nodes}
+        summary: No kubelet metrics from nerv for 15m — cluster, network or Alloy is down.
+
+      - uid: nerv-node-exporter-missing
+        title: NervNodeExporterMissing
+        expr: count(up{cluster="nerv", job="integrations/node_exporter"} == 1) or vector(0)
+        op: lt
+        value: 3
+        for: 15m
+        labels: {severity: warning, category: nodes}
+        summary: Only {{ $values.A.Value }} of 3 k8s nodes are reporting node-exporter metrics.
+
+      - uid: nerv-host-exporter-down
+        title: NervHostExporterDown
+        expr: up{job="proxmox-hosts"}
+        op: lt
+        value: 1
+        for: 10m
+        labels: {severity: warning, category: nodes}
+        summary: Proxmox host exporter on {{ $labels.instance }} is not responding.
+
+      - uid: nerv-node-high-temp
+        title: NervCpuHot
+        expr: max by (instance) (node_hwmon_temp_celsius{job="proxmox-hosts", chip=~"platform_coretemp.*|.*k10temp.*"})
+        op: gt
+        value: 85
+        for: 10m
+        labels: {severity: warning, category: nodes}
+        summary: CPU on {{ $labels.instance }} at {{ printf "%.0f" $values.A.Value }}°C.
+
+      - uid: nerv-host-memory
+        title: NervHostMemoryLow
+        expr: node_memory_MemAvailable_bytes{job="proxmox-hosts"} / node_memory_MemTotal_bytes{job="proxmox-hosts"}
+        op: lt
+        value: 0.05
+        for: 15m
+        labels: {severity: warning, category: nodes}
+        summary: '{{ $labels.instance }} has under 5% memory available ({{ humanizePercentage $values.A.Value }}).'
+
+      - uid: nerv-heartbeat
+        title: NervHeartbeat
+        # Dead-man switch: always firing while kubelet metrics arrive. Policy route heartbeat=true →
+        # contact point nerv-heartbeat (webhook to a Better Stack heartbeat, repeat 5m; URL lives
+        # only in Grafana). Better Stack alerts if no ping for 10m + 5m grace.
+        expr: count(up{cluster="nerv", job="integrations/kubernetes/kubelet"} == 1)
+        op: gt
+        value: 0
+        for: 0s
+        labels: {heartbeat: "true"}
+        summary: Dead-man switch for the whole metrics → alerting pipeline.
+
+  - name: nerv-storage
+    rules:
+      - uid: nerv-nvme-critical-warning
+        title: NervNvmeCriticalWarning
+        expr: max by (instance, device) (nvme_critical_warning)  # bitfield; bit 0 = spare below threshold
+        op: gt
+        value: 0
+        for: 5m
+        labels: {severity: critical, category: storage}
+        summary: NVMe {{ $labels.device }} on {{ $labels.instance }} reports critical warning flags {{ $values.A.Value }}.
+
+      - uid: nerv-smart-unhealthy
+        title: NervSmartUnhealthy
+        expr: smartmon_device_smart_healthy
+        op: lt
+        value: 1
+        for: 5m
+        labels: {severity: critical, category: storage}
+        summary: SMART health check failed for {{ $labels.disk }} on {{ $labels.instance }}.
+
+      - uid: nerv-nvme-media-errors
+        title: NervNvmeMediaErrors
+        expr: increase(nvme_media_errors_total[1h])
+        op: gt
+        value: 0
+        for: 0s
+        labels: {severity: warning, category: storage}
+        summary: NVMe {{ $labels.device }} on {{ $labels.instance }} logged new media errors.
+
+      - uid: nerv-nvme-wear
+        title: NervNvmeWearHigh
+        expr: nvme_percentage_used_ratio
+        op: gt
+        value: 0.8
+        for: 1h
+        labels: {severity: warning, category: storage}
+        summary: NVMe {{ $labels.device }} on {{ $labels.instance }} is {{ humanizePercentage $values.A.Value }} worn.
+
+      - uid: nerv-nvme-hot
+        title: NervNvmeHot
+        expr: nvme_temperature_celsius
+        op: gt
+        value: 70
+        for: 15m
+        labels: {severity: warning, category: storage}
+        summary: NVMe {{ $labels.device }} on {{ $labels.instance }} at {{ printf "%.0f" $values.A.Value }}°C.
+
+      - uid: nerv-host-disk-full
+        title: NervHostDiskFull
+        expr: node_filesystem_avail_bytes{job="proxmox-hosts", fstype!~"tmpfs|ramfs"} / node_filesystem_size_bytes{job="proxmox-hosts", fstype!~"tmpfs|ramfs"}
+        op: lt
+        value: 0.1
+        for: 30m
+        labels: {severity: warning, category: storage}
+        summary: '{{ $labels.mountpoint }} on {{ $labels.instance }} has {{ humanizePercentage $values.A.Value }} free.'
+
+      - uid: nerv-backup-stale
+        title: NervBackupStale
+        expr: time() - kube_cronjob_status_last_successful_time{cluster="nerv", cronjob=~"backup|postgres-backup"}
+        op: gt
+        value: 93600  # 26h for daily jobs
+        for: 10m
+        labels: {severity: warning, category: storage}
+        summary: '{{ $labels.namespace }}/{{ $labels.cronjob }} last succeeded {{ humanizeDuration $values.A.Value }} ago.'
+
+  - name: nerv-services
+    rules:
+      - uid: nerv-endpoint-down
+        title: NervEndpointDown
+        expr: max by (name, group) (max_over_time(gatus_results_endpoint_success[5m]))
+        op: lt
+        value: 1
+        for: 0s
+        labels:
+          severity: warning
+          category: '{{ if eq $labels.group "storage" }}storage{{ else if eq $labels.group "infra" }}nodes{{ else }}services{{ end }}'
+        summary: '{{ $labels.name }} has failed every health check for 5m (status.nerv.id).'
+
+      - uid: nerv-gatus-down
+        title: NervGatusDown
+        expr: up{job="gatus"}
+        op: lt
+        value: 1
+        for: 10m
+        labels: {severity: warning, category: services}
+        summary: Gatus is not being scraped — service health checks are blind.

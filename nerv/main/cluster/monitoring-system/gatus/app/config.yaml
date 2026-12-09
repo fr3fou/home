@@ -1,0 +1,54 @@
+# Gatus: in-cluster health checks. Metrics (gatus_results_*) are scraped by Alloy and alerted on in
+# Grafana (folder nerv): group "services" → Services topic, "infra" → Nodes, "storage" → Storage.
+# Internal apps are checked through the internal gateway (DNS → 192.168.5.12) so gateway + TLS + app
+# are covered. External-gateway apps hairpin badly from inside, so they are checked at their Service
+# here and end-to-end from Better Stack. Not checked: zot + text-embeddings (scaled to 0),
+# redis + luncher-box (NetworkPolicies only admit their own clients; luncher-box via Better Stack).
+web:
+  port: 8080
+metrics: true
+storage:
+  type: memory
+ui:
+  title: nerv status
+  header: nerv
+x-defaults: &http
+  interval: 1m
+  client: {timeout: 10s}
+  conditions: ["[STATUS] < 500", "[RESPONSE_TIME] < 5000"]
+endpoints:
+  - {name: adguard, group: services, url: 'https://adguard.nerv.id/', <<: *http}
+  - {name: anby, group: services, url: 'https://anby.nerv.id/', <<: *http}
+  - {name: autobrr, group: services, url: 'https://ab.nerv.id/', <<: *http}
+  - {name: flaresolverr, group: services, url: 'https://flare.nerv.id/', <<: *http}
+  - {name: home-assistant-code, group: services, url: 'https://code-home.nerv.id/', <<: *http}
+  - {name: netronome, group: services, url: 'https://net.nerv.id/', <<: *http}
+  - {name: pgadmin, group: services, url: 'https://pg.nerv.id/', <<: *http}
+  - {name: plex, group: services, url: 'https://plex.nerv.id/', <<: *http}
+  - {name: podinfo, group: services, url: 'https://pod.nerv.id/', <<: *http}
+  - {name: prowlarr, group: services, url: 'https://pw.nerv.id/', <<: *http}
+  - {name: qbittorrent, group: services, url: 'https://qb.nerv.id/', <<: *http}
+  - {name: qui, group: services, url: 'https://qui.nerv.id/', <<: *http}
+  - {name: steam-gateway, group: services, url: 'https://steam.nerv.id/', <<: *http}
+  - {name: tautulli, group: services, url: 'https://tautulli.nerv.id/', <<: *http}
+  - {name: hubble, group: services, url: 'https://hubble.nerv.id/', <<: *http}
+  - {name: home-assistant, group: services, url: 'http://home-assistant-app.apps.svc:8123/', <<: *http}
+  - {name: jellyfin, group: services, url: 'http://jellyfin.apps.svc:8096/', <<: *http}
+  - {name: pocket-id, group: services, url: 'http://pocket-id.apps.svc:1411/', <<: *http}
+  - {name: windmill, group: services, url: 'http://windmill-app.apps.svc:8000/', <<: *http}
+  - {name: postgres-apps, group: services, url: 'tcp://postgres-apps-rw.apps.svc:5432', interval: 1m, conditions: ['[CONNECTED] == true']}
+  - {name: mosquitto, group: services, url: 'tcp://192.168.5.15:1883', interval: 1m, conditions: ['[CONNECTED] == true']}
+  - {name: plex-lb, group: services, url: 'http://192.168.5.10:1337/identity', <<: *http, conditions: ['[STATUS] == 200']}
+  - name: adguard-dns
+    group: infra
+    url: 192.168.5.14
+    interval: 1m
+    dns: {query-name: nerv.id, query-type: A}
+    conditions: ['[DNS_RCODE] == NOERROR']
+  - {name: gateway-internal, group: infra, url: 'tcp://192.168.5.12:443', interval: 1m, conditions: ['[CONNECTED] == true']}
+  - {name: gateway-external, group: infra, url: 'tcp://192.168.5.11:443', interval: 1m, conditions: ['[CONNECTED] == true']}
+  - {name: pve-melchior-01, group: infra, url: 'https://192.168.1.1:8006/', interval: 1m, client: {insecure: true, timeout: 10s}, conditions: ['[STATUS] == 200']}
+  - {name: pve-balthasar-02, group: infra, url: 'https://192.168.1.2:8006/', interval: 1m, client: {insecure: true, timeout: 10s}, conditions: ['[STATUS] == 200']}
+  - {name: pve-casper-03, group: infra, url: 'https://192.168.1.3:8006/', interval: 1m, client: {insecure: true, timeout: 10s}, conditions: ['[STATUS] == 200']}
+  - {name: longhorn-ui, group: storage, url: 'https://storage.nerv.id/', <<: *http}
+  - {name: nas-nfs, group: storage, url: 'tcp://192.168.1.72:2049', interval: 1m, conditions: ['[CONNECTED] == true']}

@@ -1,0 +1,9 @@
+# Telegram forum group "nerv alerts" — routing targets for Grafana / anby.
+# Bots: @AntonHomeLabBot (alerts), @AnbyMediaBot (media) — both admins (pin + manage topics only).
+chat_id: ${TELEGRAM_CHAT_ID}   # real value: ~/.config/nerv-alerts.env (not in git)
+topics:            # message_thread_id
+  critical: 2
+  nodes: 3         # Nodes & hardware
+  services: 4      # Services & uptime
+  storage: 5       # Storage & backups
+  media: 6
