@@ -34,11 +34,12 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:7c61b67b874fd1382faa30cd8d511b461e24395d17a0f3263f48b09532197b96
+              tag: latest@sha256:2bbb1c614cb2df8998987795b016512ad4d060ce15e36dcc58a7165bbf9c6f18
             env:
               PGHOST: postgres-apps-rw.apps.svc.cluster.local
               PGPORT: "5432"
               PGDATABASE: hardshift
+              HARDSHIFT_ROSTER: lfa-2011
               PGSSLMODE: require
               PGUSER:
                 valueFrom:
