@@ -86,3 +86,14 @@ spec:
     name: postgres-apps
   name: pocket_id
   owner: pocket_id
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: hardshift
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: hardshift
+  owner: hardshift
