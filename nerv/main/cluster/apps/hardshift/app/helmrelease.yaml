@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:83f504353e0d90d609c14b2a565fdbe185bc9d71a4f862ee3bc1da5c411dfebc
+              tag: latest@sha256:d925a9c8ab75ceb25c9949fdc764cf5a099b1a73ce66832905c5180587968974
             probes:
               liveness: &probes
                 enabled: true
