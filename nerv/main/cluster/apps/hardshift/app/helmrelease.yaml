@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:b92368348d386e0254822599e4e3189cc0ef22bd8a5776b057f24d193389634c
+              tag: latest@sha256:0f9e8a0a3e04daab525f009e35812b6453263f80d79f026165af9e6eabc967a1
             env:
               PGHOST: postgres-apps-rw.apps.svc.cluster.local
               PGPORT: "5432"
