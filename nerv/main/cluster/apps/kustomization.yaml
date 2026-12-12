@@ -5,6 +5,7 @@ resources:
   - networkpolicy-lan.yaml
   - app-template.yaml
   - anby/ks.yaml
+  - hardshift/ks.yaml
   - autobrr/ks.yaml
   - flaresolverr/ks.yaml
   - pgadmin/ks.yaml
