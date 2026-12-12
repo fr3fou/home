@@ -34,7 +34,22 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:d925a9c8ab75ceb25c9949fdc764cf5a099b1a73ce66832905c5180587968974
+              tag: latest@sha256:7c61b67b874fd1382faa30cd8d511b461e24395d17a0f3263f48b09532197b96
+            env:
+              PGHOST: postgres-apps-rw.apps.svc.cluster.local
+              PGPORT: "5432"
+              PGDATABASE: hardshift
+              PGSSLMODE: require
+              PGUSER:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-hardshift-user
+                    key: username
+              PGPASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-hardshift-user
+                    key: password
             probes:
               liveness: &probes
                 enabled: true
