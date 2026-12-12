@@ -75,7 +75,7 @@ spec:
   chart:
     spec:
       chart: windmill
-      version: 4.0.349
+      version: 4.0.364
       sourceRef:
         kind: HelmRepository
         name: windmill
