@@ -106,6 +106,16 @@ spec:
             namespace: networking-system
             sectionName: https
         rules:
-          - backendRefs:
+          - matches:
+              - path: {type: Exact, value: /room}
+              - path: {type: Exact, value: /presence}
+              - path: {type: Exact, value: /scores}
+              - path: {type: Exact, value: /diagnostics}
+              - path: {type: PathPrefix, value: /roster}
+            backendRefs:
               - name: hardshift
+                port: *port
+          - timeouts: {request: 180s, backendRequest: 180s}
+            backendRefs:
+              - name: hardshift-web
                 port: *port
