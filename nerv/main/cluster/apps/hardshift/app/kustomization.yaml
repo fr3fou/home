@@ -6,4 +6,3 @@ resources:
   - ./owner-route.yaml
   - ./owner-secret.yaml
   - ./hardshift-web.yaml
-  - ./hardshift-edge-test.yaml
