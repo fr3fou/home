@@ -34,13 +34,14 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:a482da342c12300163789e8b35ad79cac576d6563c1bc5e4fbe2b506c73e7d60
+              tag: latest@sha256:216e439160988edccb5ec688d29f99592a2e2f6bd9cf0c24c8815067906588d5
             env:
               PGHOST: postgres-apps-rw.apps.svc.cluster.local
               PGPORT: "5432"
               PGDATABASE: hardshift
               HARDSHIFT_ROSTER: lfa-2011
               PGSSLMODE: require
+              HARDSHIFT_OWNER_FILE: /run/hardshift-owner/verifier
               PGUSER:
                 valueFrom:
                   secretKeyRef:
@@ -84,6 +85,17 @@ spec:
         ports:
           http:
             port: *port
+          owner:
+            port: 8081
+
+    persistence:
+      owner:
+        type: secret
+        name: hardshift-owner
+        defaultMode: 288
+        globalMounts:
+          - path: /run/hardshift-owner
+            readOnly: true
 
     route:
       app:
