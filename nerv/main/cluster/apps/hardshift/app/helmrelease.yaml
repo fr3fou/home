@@ -115,6 +115,22 @@ spec:
             backendRefs:
               - name: hardshift
                 port: *port
+          # Allow the gateway to compress HTML when it handles Accept-Encoding.
+          # Keep byte-range downloads, APIs and rooms on their own rules.
+          - matches:
+              - path: {type: Exact, value: /}
+              - path: {type: Exact, value: /index.html}
+              - path: {type: Exact, value: /play.html}
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Cache-Control
+                      value: no-store
+            timeouts: {request: 180s, backendRequest: 180s}
+            backendRefs:
+              - name: hardshift-web
+                port: *port
           - timeouts: {request: 180s, backendRequest: 180s}
             backendRefs:
               - name: hardshift-web
