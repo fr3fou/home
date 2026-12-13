@@ -5,3 +5,4 @@ resources:
   - ./helmrelease.yaml
   - ./owner-route.yaml
   - ./owner-secret.yaml
+  - ./hardshift-web.yaml

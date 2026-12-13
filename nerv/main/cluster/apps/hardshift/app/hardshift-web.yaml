@@ -1,0 +1,84 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hardshift-web
+  namespace: apps
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hardshift-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hardshift-web
+    spec:
+      terminationGracePeriodSeconds: 195
+      automountServiceAccountToken: false
+      runtimeClassName: gvisor
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: hardshift-web
+      containers:
+        - name: app
+          image: ghcr.io/fr3fou/hardshift:latest@sha256:df2076d6b971437ebff9f9c55786d6ce469b395c6bb3d25d3e0be7900b9737ea
+          env:
+            - name: HARDSHIFT_WEB_ONLY
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          livenessProbe: &health
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe: *health
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 1
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hardshift-web
+  namespace: apps
+spec:
+  selector:
+    app.kubernetes.io/name: hardshift-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
