@@ -108,6 +108,10 @@ spec:
         rules:
           - matches:
               - path: {type: Exact, value: /room}
+            backendRefs:
+              - name: hardshift-rooms
+                port: *port
+          - matches:
               - path: {type: Exact, value: /presence}
               - path: {type: Exact, value: /scores}
               - path: {type: Exact, value: /diagnostics}
