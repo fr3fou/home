@@ -103,7 +103,9 @@ spec:
     route:
       app:
         annotations:
-          external-dns.kubernetes.io/cloudflare-proxied: "true"
+          # DNS belongs to hardshift-dns.yaml. Keep this route for tunnel WebSockets.
+          external-dns.kubernetes.io/controller: hardshift-tunnel
+          external-dns.alpha.kubernetes.io/controller: hardshift-tunnel
         hostnames:
           - hardshift.nerv.id
         parentRefs:

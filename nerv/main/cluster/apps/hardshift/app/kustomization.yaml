@@ -2,6 +2,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./hardshift-dns.yaml
   - ./helmrelease.yaml
   - ./owner-route.yaml
   - ./owner-secret.yaml
