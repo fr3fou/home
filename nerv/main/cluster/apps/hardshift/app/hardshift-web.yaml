@@ -72,6 +72,79 @@ spec:
             capabilities:
               drop: ["ALL"]
 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hardshift-web-blue
+  namespace: apps
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hardshift-web-blue
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hardshift-web-blue
+    spec:
+      terminationGracePeriodSeconds: 195
+      automountServiceAccountToken: false
+      runtimeClassName: gvisor
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: hardshift-web-blue
+      containers:
+        - name: app
+          image: ghcr.io/fr3fou/hardshift:latest@sha256:21a8d5e0fa8243c0b72e6e8a880d593e5d0c6fcd49f05f920050396367740ccb
+          env:
+            - name: HARDSHIFT_WEB_ONLY
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          livenessProbe: &health
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe: *health
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 1
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
 apiVersion: v1
 kind: Service
 metadata:
