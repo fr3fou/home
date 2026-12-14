@@ -1,0 +1,116 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  namespace: apps
+  name: hardshift-test-room
+  annotations:
+    # The named tunnel owns public DNS. Do not publish a second gateway record.
+    external-dns.alpha.kubernetes.io/controller: hardshift-trial
+    external-dns.kubernetes.io/controller: hardshift-trial
+spec:
+  hostnames: [hardshift-test.nerv.id]
+  parentRefs:
+    - {name: external, namespace: networking-system, sectionName: https}
+  rules:
+    - matches:
+        - path: {type: Exact, value: /room}
+      backendRefs:
+        - {name: hardshift-rooms, port: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: apps
+  name: hardshift-test
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: hardshift-test}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: hardshift-test}
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app.kubernetes.io/name: hardshift-test}
+      volumes:
+        - name: tunnel
+          secret:
+            secretName: hardshift-test-tunnel
+            defaultMode: 0440
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: test-connector
+          image: docker.io/cloudflare/cloudflared@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+          args:
+            - tunnel
+            - --no-autoupdate
+            - --metrics
+            - 0.0.0.0:20199
+            - --url
+            - http://127.0.0.1:8088
+            - --credentials-file
+            - /etc/tunnel/credentials.json
+            - run
+            - 56666498-9903-4734-8986-056e35a4c3a9
+          volumeMounts:
+            - {name: tunnel, mountPath: /etc/tunnel, readOnly: true}
+          readinessProbe:
+            httpGet: {path: /ready, port: 20199}
+            periodSeconds: 5
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources: &small
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+        - name: test-routing
+          image: docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          command: ["/bin/sh","-c"]
+          args:
+            - |
+              exec caddy run --adapter caddyfile --config - <<'CFG'
+              {
+                admin off
+                auto_https off
+                persist_config off
+              }
+              :8088 {
+                bind 127.0.0.1
+                @wrong not host hardshift-test.nerv.id
+                @assets path / /index.html /play.html /game.js /gl.js /launch.js /icon.png /manifest.webmanifest /hardshift.wasm /BlackItalic.ttf /BoldItalic.ttf /skyline.jpg /summit.jpg /apex.jpg /game.css /CREDITS.md /THIRD_PARTY.txt /OFL.txt /OFL-Condensed.txt /miniquad-LICENSE.txt /GO-LICENSE.txt /WEBSOCKET-LICENSE.txt /REDIS-LICENSE.txt /Hardshift-macOS-arm64.zip /Hardshift-Windows-x64.zip /mac-update.json
+                @api path /scores /diagnostics /presence /roster/*
+                route {
+                  respond @wrong 404
+                  reverse_proxy /room https://envoy-external.networking-system.svc.cluster.local:443 {
+                    header_up Host {http.request.host}
+                    transport http {
+                      tls_server_name hardshift.nerv.id
+                      versions 1.1
+                    }
+                  }
+                  reverse_proxy @api hardshift.apps.svc.cluster.local:8080
+                  reverse_proxy @assets hardshift-web.apps.svc.cluster.local:8080 {
+                    header_down Content-Security-Policy "wss://hardshift[.]nerv[.]id" "wss://{http.request.host}"
+                  }
+                  respond 404
+                }
+              }
+              CFG
+          securityContext: *locked
+          resources: *small

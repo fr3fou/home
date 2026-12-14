@@ -8,3 +8,5 @@ resources:
   - ./hardshift-web.yaml
   - ./hardshift-redis.yaml
   - ./hardshift-rooms.yaml
+  - ./hardshift-test-secret.yaml
+  - ./hardshift-test.yaml
