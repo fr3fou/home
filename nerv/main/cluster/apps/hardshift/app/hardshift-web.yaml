@@ -152,7 +152,7 @@ metadata:
   namespace: apps
 spec:
   selector:
-    app.kubernetes.io/name: hardshift-web-green
+    app.kubernetes.io/name: hardshift-web-blue
   ports:
     - name: http
       port: 8080
