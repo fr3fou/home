@@ -22,6 +22,8 @@ spec:
 
     controllers:
       hardshift:
+        replicas: 1
+        strategy: RollingUpdate
         pod:
           runtimeClassName: gvisor
           securityContext:
@@ -34,8 +36,9 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:8730f8ed9d64aed34d5ae741ab36be6eb033234fb7bd8cf6789476f174eb680b
+              tag: latest@sha256:ccaee77ad270437d09a421960d65ea7e85fff8a01dbec9c6c2694bba2ee435fb
             env:
+              HARDSHIFT_REDIS_ADDR: hardshift-redis-master.apps.svc.cluster.local:6379
               PGHOST: postgres-apps-rw.apps.svc.cluster.local
               PGPORT: "5432"
               PGDATABASE: hardshift
