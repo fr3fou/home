@@ -92,11 +92,12 @@ spec:
               }
               :8088 {
                 bind 127.0.0.1
-                @wrong not host hardshift-test.nerv.id
+                @wrong not host hardshift-test.nerv.id hardshift.nerv.id
                 @assets path / /index.html /play.html /game.js /gl.js /launch.js /icon.png /manifest.webmanifest /hardshift.wasm /BlackItalic.ttf /BoldItalic.ttf /skyline.jpg /summit.jpg /apex.jpg /game.css /CREDITS.md /THIRD_PARTY.txt /OFL.txt /OFL-Condensed.txt /miniquad-LICENSE.txt /GO-LICENSE.txt /WEBSOCKET-LICENSE.txt /REDIS-LICENSE.txt /Hardshift-macOS-arm64.zip /Hardshift-Windows-x64.zip /mac-update.json
                 @api path /scores /diagnostics /presence /roster/*
                 route {
                   respond @wrong 404
+                  header X-Hardshift-Route tunnel
                   reverse_proxy /room https://envoy-external.networking-system.svc.cluster.local:443 {
                     header_up Host {http.request.host}
                     transport http {
