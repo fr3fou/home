@@ -102,6 +102,8 @@ spec:
 
     route:
       app:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "true"
         hostnames:
           - hardshift.nerv.id
         parentRefs:
