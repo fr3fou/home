@@ -31,14 +31,13 @@ spec:
             seccompProfile: { type: RuntimeDefault }
           containers:
             - name: dump
-              # pg_dumpall refuses to run when the server is NEWER than the
-              # client, so this must track the cluster's PG major (currently
-              # 18.x - the Cluster does not pin imageName, so the operator
-              # default decides). Floating :18 + Always keeps the client at or
-              # ahead of the server across minor bumps; bump this tag whenever
-              # the cluster moves to a new major.
-              image: ghcr.io/cloudnative-pg/postgresql:18
-              imagePullPolicy: Always
+              # pg_dumpall refuses to run when the server is on a NEWER
+              # major version than the client. Keep this the same image as
+              # imageName in postgres-cluster.yaml; Renovate bumps both
+              # together. Don't go back to the bare :18 tag, it stopped being
+              # updated at 18.6 on Debian 11.
+              image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:aa612272d7842711011a266d763111ff0ada3a61b7c040d1e6905654fdd5b0f5
+              imagePullPolicy: IfNotPresent
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

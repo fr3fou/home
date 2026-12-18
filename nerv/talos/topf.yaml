@@ -2,8 +2,12 @@
 # https://github.com/postfinance/topf
 clusterName: nerv
 clusterEndpoint: https://192.168.1.11:6443
-kubernetesVersion: 1.36.7
-talosVersion: 1.14.7
+# Renovate only opens the PR for these two - merging it changes nothing on the
+# nodes until the upgrade is run by hand.
+# renovate: datasource=github-releases depName=kubernetes/kubernetes
+kubernetesVersion: 1.36.8
+# renovate: datasource=github-releases depName=siderolabs/talos
+talosVersion: 1.14.8
 
 secretsPath: secrets.sops.yaml
 
