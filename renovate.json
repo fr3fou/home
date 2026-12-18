@@ -37,6 +37,18 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( versioning=(?<versioning>\\S+))?\\n.+?: \"?(?<currentValue>[^\"\\s]+)\"?"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "CloudNativePG Cluster images (the kubernetes manager only reads `image:`)",
+      "managerFilePatterns": [
+        "/^nerv/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "\\n\\s*imageName: (?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ],
   "packageRules": [
@@ -91,9 +103,35 @@
       "matchPackageNames": [
         "cilium",
         "longhorn",
-        "/fluxcd/"
+        "/fluxcd/",
+        "kubernetes/kubernetes",
+        "siderolabs/talos"
       ],
       "separateMultipleMinor": true
+    },
+    {
+      "description": "topf.yaml wants bare versions, the release tags have a leading v",
+      "matchFileNames": [
+        "nerv/talos/topf.yaml"
+      ],
+      "extractVersion": "^v(?<version>.+)$"
+    },
+    {
+      "description": "Jellyfin went from 3-part (10.11.11) to 2-part (12.4) tags, which docker versioning treats as incompatible. The 1-2 digit major keeps out the date-stamped unstable tags (2026121421).",
+      "matchPackageNames": [
+        "ghcr.io/jellyfin/jellyfin"
+      ],
+      "versioning": "regex:^(?<major>\\d{1,2})\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
+    },
+    {
+      "description": "A new Postgres major is a pg_upgrade with downtime, and the backup CronJob client has to move with it. Do those by hand.",
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     },
     {
       "description": "Major updates need a human",
