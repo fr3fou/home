@@ -39,7 +39,7 @@ spec:
               app.kubernetes.io/name: hardshift-web-blue
       containers:
         - name: app
-          image: ghcr.io/fr3fou/hardshift:latest@sha256:cc2097fb45e5b9d92cd08a916df8472cab2b7940f31b6edb8990dd4760a654a2
+          image: ghcr.io/fr3fou/hardshift:latest@sha256:8705718634038a8004168747feaafc84f33d8d386642389cf08010066a9927b1
           env:
             - name: HARDSHIFT_POSTHOG_PROJECT
               value: "phc_qRRxcMyDymT9AgX4XPXr7BySYTB38i8PxYFxyA6sxP9D"
