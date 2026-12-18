@@ -5,6 +5,11 @@ metadata:
   name: postgres-apps
   namespace: apps
 spec:
+  # Pinned on purpose: when this is unset CNPG fills in its own default on the
+  # live object, so git doesn't show which version runs and Renovate can't bump
+  # it for security fixes. Changing it restarts all instances, primary last.
+  # Stay on the same OS suffix - a different glibc/ICU can corrupt indexes.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:aa612272d7842711011a266d763111ff0ada3a61b7c040d1e6905654fdd5b0f5
   instances: 3
 
   affinity:
