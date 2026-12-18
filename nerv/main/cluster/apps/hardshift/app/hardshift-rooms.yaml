@@ -79,7 +79,7 @@ spec:
               app.kubernetes.io/name: hardshift-rooms
       containers:
         - name: app
-          image: ghcr.io/fr3fou/hardshift:latest@sha256:8705718634038a8004168747feaafc84f33d8d386642389cf08010066a9927b1
+          image: ghcr.io/fr3fou/hardshift:latest@sha256:84b6e7751c785781b1c0886392d5d96359a48df9644b74ea4bb8cb691c2e7845
           env:
             - name: HARDSHIFT_ROOMS_ONLY
               value: "1"
