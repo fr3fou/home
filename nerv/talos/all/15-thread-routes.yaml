@@ -1,0 +1,4 @@
+# Accept /64 IPv6 routes advertised by Thread border routers on the LAN.
+machine:
+  sysctls:
+    net.ipv6.conf.eth0.accept_ra_rt_info_max_plen: "64"
