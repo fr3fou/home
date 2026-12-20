@@ -6,3 +6,4 @@ resources:
   - secret.yaml
   - deployment.yaml
   - httproute.yaml
+  - ratelimit.yaml

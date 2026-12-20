@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.ok8.sh/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+# Slow down password guessing, and stop sign-ups from being used to send mail.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: luncher-box-login-ratelimit
+spec:
+  mergeType: StrategicMerge
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: luncher-box-backend
+  rateLimit:
+    global:
+      rules:
+        - clientSelectors:
+            - path:
+                type: RegularExpression
+                value: "(?i)/staff/auth/(login|register)/?(\\?.*)?"
+              methods:
+                - value: POST
+              sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 10
+            unit: Minute
