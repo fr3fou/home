@@ -223,6 +223,15 @@ managed:
         name: postgres-<app>-user
 ```
 
+In the same file, let the new login connect to its database. Add the line under `postgresql.pg_hba`, above the final `reject` line, or every connection from the app is refused:
+
+```yaml
+postgresql:
+  pg_hba:
+    # ... existing apps ...
+    - host <app_name> <app_name> all scram-sha-256
+```
+
 ### 3. Add Database
 
 Edit `nerv/main/cluster/apps/shared/postgres/app/databases.yaml`:
