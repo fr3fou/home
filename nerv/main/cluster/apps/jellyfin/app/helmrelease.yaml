@@ -13,6 +13,9 @@ spec:
     remediation:
       retries: 3
   upgrade:
+    # Longer than the startup probe below, so Flux never rolls back to an older
+    # Jellyfin in the middle of a database migration.
+    timeout: 35m
     cleanupOnFail: true
     remediation:
       strategy: rollback
@@ -28,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/jellyfin/jellyfin
-              tag: 10.11.11@sha256:45f648c382a0c8b552582fcea40e95cb17c5d475473a891cba0eb7523fb92112
+              tag: 12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
             env:
               TZ: ${TIMEZONE}
               DOTNET_SYSTEM_IO_DISABLEFILELOCKING: "true"
@@ -49,7 +52,8 @@ spec:
               startup:
                 enabled: true
                 spec:
-                  failureThreshold: 30
+                  # 30 min: database migrations run before /health passes.
+                  failureThreshold: 180
                   periodSeconds: 10
             securityContext:
               allowPrivilegeEscalation: false
