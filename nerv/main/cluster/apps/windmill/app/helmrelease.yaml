@@ -35,7 +35,7 @@ spec:
                     automountServiceAccountToken: false
                     initContainers:
                       - name: prepare-tmp
-                        image: ghcr.io/windmill-labs/windmill:1.884.1@sha256:8e190deeb36a39aa6b25bca7dbe2c033d1c6069c077bdd569b52bec635123ff2
+                        image: ghcr.io/windmill-labs/windmill:1.917.0@sha256:07211237b3d7e8d2f8e594d7af1571a09deb1615c602a22520de69304e1fff0e
                         command: [/bin/sh, -ec, "mkdir -p /scratch/tmp && chmod 1777 /scratch/tmp"]
                         securityContext:
                           allowPrivilegeEscalation: false
@@ -81,9 +81,9 @@ spec:
         name: windmill
   values:
     windmill:
-      tag: 1.884.1@sha256:8e190deeb36a39aa6b25bca7dbe2c033d1c6069c077bdd569b52bec635123ff2
+      tag: 1.917.0@sha256:07211237b3d7e8d2f8e594d7af1571a09deb1615c602a22520de69304e1fff0e
       windmillExtra:
-        tag: 1.884.1@sha256:18ee27b5edb0c4694291d9637820c726d869e926c58531d0b449af77dd4b7ba4
+        tag: 1.917.0@sha256:cde63eb34da0702a60e2669389b0448941e5f69db4bd027187f7f62d0648534c
         podSecurityContext: &podSecurityContext
           runAsUser: 1000
           runAsGroup: 1000
