@@ -109,6 +109,11 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /config/transcodes
+      # SQLite's VACUUM (database optimization) needs a writable temp directory.
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
       nas:
         type: nfs
         server: 192.168.1.72
