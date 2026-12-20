@@ -35,7 +35,7 @@ spec:
           pull-model:
             image:
               repository: ollama/ollama
-              tag: 0.40.22
+              tag: 0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
             command:
               - /bin/sh
               - -c
@@ -53,7 +53,7 @@ spec:
           app:
             image:
               repository: ollama/ollama
-              tag: 0.40.22
+              tag: 0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
             env:
               OLLAMA_MODELS: /models
               OLLAMA_HOST: 0.0.0.0:11434
