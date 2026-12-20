@@ -70,13 +70,6 @@
       "enabled": false
     },
     {
-      "description": "Internal registry, not reachable from GitHub runners",
-      "matchPackageNames": [
-        "oci.nerv.id/**"
-      ],
-      "enabled": false
-    },
-    {
       "description": "Fully SOPS-encrypted HelmReleases: editing any value invalidates the SOPS MAC and Flux can't decrypt them. Bump these by hand with `sops`.",
       "matchFileNames": [
         "nerv/main/cluster/networking-system/tailscale-operator/app/helmrelease.yaml",

@@ -2,8 +2,8 @@
 # Grafana (folder nerv): group "services" → Services topic, "infra" → Nodes, "storage" → Storage.
 # Internal apps are checked through the internal gateway (DNS → 192.168.5.12) so gateway + TLS + app
 # are covered. External-gateway apps hairpin badly from inside, so they are checked at their Service
-# here and end-to-end from Better Stack. Not checked: zot + text-embeddings (scaled to 0),
-# redis + luncher-box (NetworkPolicies only admit their own clients; luncher-box via Better Stack).
+# here and end-to-end from Better Stack. Not checked: redis + luncher-box (NetworkPolicies only
+# admit their own clients; luncher-box via Better Stack).
 web:
   port: 8080
 metrics: true
