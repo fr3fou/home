@@ -33,7 +33,7 @@ spec:
       terminationGracePeriodSeconds: 5
       containers:
         - name: luncher-box-frontend
-          image: ghcr.io/deliriumproducts/luncher-box-frontend:latest@sha256:5f2477cf591db24b2e9c33f1c0feb499e892a2ab1fb2eee159549924719a1ae6
+          image: ghcr.io/deliriumproducts/luncher-box-frontend:657250995cac7f443b573a690dd662e6fd5cf7b1@sha256:dca4b0712a0c0e971648d76ec1b557bb275e5f6a2b4f3cb00534ddff3ad51234
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

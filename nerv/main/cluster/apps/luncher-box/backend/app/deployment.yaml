@@ -27,7 +27,7 @@ spec:
       terminationGracePeriodSeconds: 5
       containers:
         - name: luncher-box-backend
-          image: ghcr.io/deliriumproducts/luncher-box-backend:latest@sha256:5a0a7290756891e7215d8d65c6b1c0831bd9f51f3247b1119787cf5d06e61c46
+          image: ghcr.io/deliriumproducts/luncher-box-backend:657250995cac7f443b573a690dd662e6fd5cf7b1@sha256:b0a4d81ec84a4513d33945d60328d02eee7f80e459cc878987bb0acda75b1988
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -58,8 +58,10 @@ spec:
             - name: tmp
               mountPath: /tmp
           env:
-            - name: YARN_CACHE_FOLDER
-              value: /tmp/yarn-cache
+            # The shared Redis has no password set. Sending the one from the
+            # secret makes Redis refuse the connection.
+            - name: REDIS_PASSWORD
+              value: ""
             - name: COOKIE_URL
               value: ".deliprods.com"
             - name: BACKEND_PORT
