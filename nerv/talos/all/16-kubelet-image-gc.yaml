@@ -1,0 +1,11 @@
+# Clean up unused container images well before the disk gets tight. The kubelet
+# defaults (85/80) only start at the same point where pods begin to be evicted.
+# Images used by a running container are never removed.
+# https://kubernetes.io/docs/concepts/architecture/garbage-collection/#container-image-garbage-collection
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  imageGCHighThresholdPercent: 70
+  imageGCLowThresholdPercent: 60
+  # Also drop anything unused for a week, however full the disk is
+  imageMaximumGCAge: 168h
