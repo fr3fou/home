@@ -13,13 +13,14 @@ spec:
     remediation:
       retries: 3
   upgrade:
-    # Longer than the startup probe below, so Flux never rolls back to an older
-    # Jellyfin in the middle of a database migration.
+    # Longer than the startup probe below, so a slow database migration is not
+    # counted as a failed upgrade.
     timeout: 35m
     cleanupOnFail: true
+    # Jellyfin cannot run an older version on a migrated database; never
+    # auto-rollback a failed upgrade (same as Longhorn).
     remediation:
-      strategy: rollback
-      retries: 3
+      retries: 0
   driftDetection:
     mode: enabled
     ignore:
@@ -51,10 +52,17 @@ spec:
               readiness: *probes
               startup:
                 enabled: true
+                custom: true
                 spec:
-                  # 30 min: database migrations run before /health passes.
+                  # 30 min: database migrations run before /health passes. Must
+                  # check /health, not just the port: Jellyfin listens during
+                  # migrations, and liveness would then kill it after 60s.
+                  httpGet:
+                    path: /health
+                    port: *port
                   failureThreshold: 180
                   periodSeconds: 10
+                  timeoutSeconds: 10
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
