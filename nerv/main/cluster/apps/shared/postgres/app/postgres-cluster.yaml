@@ -34,6 +34,21 @@ spec:
       effective_cache_size: "4GB"
       maintenance_work_mem: "512MB"
       work_mem: "8MB"
+    # Each app may only connect to its own database. Postgres lets every login
+    # connect to every database otherwise. First match wins, and the last line
+    # refuses the rest, so a new app needs a line here.
+    pg_hba:
+      - host windmill windmill all scram-sha-256
+      - host home_assistant home_assistant all scram-sha-256
+      - host luncherbox_production luncherbox all scram-sha-256
+      - host prowlarr,prowlarr-log prowlarr all scram-sha-256
+      - host netronome netronome all scram-sha-256
+      - host anby anby all scram-sha-256
+      - host pocket_id pocket_id all scram-sha-256
+      - host hardshift hardshift all scram-sha-256
+      # The nightly postgres-backup job dumps every database as this user.
+      - host all postgres all scram-sha-256
+      - host all all all reject
 
   # Required for the postgres-backup CronJob: without this CNPG leaves the
   # postgres role's password NULL and pg_dumpall cannot authenticate.
@@ -74,6 +89,8 @@ spec:
         ensure: present
         login: true
         superuser: false
+        # Enough for two pods during a rollout, at 10 connections each.
+        connectionLimit: 20
         passwordSecret:
           name: postgres-luncherbox-user
       - name: prowlarr
