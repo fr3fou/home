@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/hardshift
-              tag: latest@sha256:84b6e7751c785781b1c0886392d5d96359a48df9644b74ea4bb8cb691c2e7845
+              tag: latest@sha256:7639e58bf55bed99fd8758fdcb668531bb0bb10f9529c3f8e376f88f7b31c5bd
             env:
               HARDSHIFT_REDIS_ADDR: hardshift-redis-master.apps.svc.cluster.local:6379
               PGHOST: postgres-apps-rw.apps.svc.cluster.local
