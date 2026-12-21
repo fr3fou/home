@@ -8,9 +8,9 @@ resources:
   - postgres-luncherbox-user-secret.yaml
   - postgres-prowlarr-user-secret.yaml
   - postgres-netronome-user-secret.yaml
-  - postgres-anby-user-secret.yaml
   - postgres-pocket-id-user-secret.yaml
   - postgres-hardshift-user-secret.yaml
   - postgres-cluster.yaml
+  - roles.yaml
   - databases.yaml
   - backup-cronjob.yaml
