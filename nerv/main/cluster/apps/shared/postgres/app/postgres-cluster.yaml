@@ -9,7 +9,7 @@ spec:
   # live object, so git doesn't show which version runs and Renovate can't bump
   # it for security fixes. Changing it restarts all instances, primary last.
   # Stay on the same OS suffix - a different glibc/ICU can corrupt indexes.
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:aa612272d7842711011a266d763111ff0ada3a61b7c040d1e6905654fdd5b0f5
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701
   instances: 3
 
   affinity:
