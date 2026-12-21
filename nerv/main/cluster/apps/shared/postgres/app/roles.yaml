@@ -1,0 +1,17 @@
+---
+# Logins whose password the operator generates, in the Secret <name>-password
+# (keys: username, password, pgpass). The rest are still in managed.roles in
+# postgres-cluster.yaml; a role must never be in both.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: anby
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: anby
+  login: true
+  password:
+    # No duration, so it never rotates: apps only read it when they start.
+    mode: generate
