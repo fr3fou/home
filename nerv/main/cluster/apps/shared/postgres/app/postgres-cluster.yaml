@@ -59,15 +59,6 @@ spec:
 
   managed:
     roles:
-      - name: windmill
-        ensure: present
-        login: true
-        superuser: false
-        passwordSecret:
-          name: postgres-windmill-user
-        inRoles:
-          - windmill_admin
-          - windmill_user
       - name: windmill_user
         ensure: present
         login: false
