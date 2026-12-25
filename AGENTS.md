@@ -186,44 +186,35 @@ resources:
 
 ## Adding PostgreSQL Database for an App
 
-### 1. Create User Secret
+CloudNativePG generates the password. Don't create one, and don't store it with SOPS.
 
-Create `nerv/main/cluster/apps/shared/postgres/app/postgres-<app>-user-secret.yaml`:
+In the names below, `<app>` may contain hyphens (Kubernetes), `<app_name>` must use underscores (Postgres): `pocket-id` / `pocket_id`.
+
+### 1. Add the Login
+
+Add to `nerv/main/cluster/apps/shared/postgres/app/roles.yaml`:
 
 ```yaml
-apiVersion: v1
-kind: Secret
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
 metadata:
-  name: postgres-<app>-user
+  name: <app>
   namespace: apps
-type: Opaque
-stringData:
-  username: <app_name>  # Use underscores for PG identifiers
-  password: <generate-strong-password>
+spec:
+  cluster:
+    name: postgres-apps
+  name: <app_name>
+  login: true
+  password:
+    mode: generate
 ```
 
-Encrypt it:
-```bash
-sops --encrypt --in-place nerv/main/cluster/apps/shared/postgres/app/postgres-<app>-user-secret.yaml
-```
+The operator creates the Secret `<app>-password` with the keys `username`, `password` and `pgpass`. Don't set `password.duration`: it turns on rotation, and apps only read the password when they start.
 
-### 2. Add Role to Cluster
+### 2. Allow the Connection
 
-Edit `nerv/main/cluster/apps/shared/postgres/app/postgres-cluster.yaml`:
-
-```yaml
-managed:
-  roles:
-    # ... existing roles ...
-    - name: <app_name>
-      ensure: present
-      login: true
-      superuser: false
-      passwordSecret:
-        name: postgres-<app>-user
-```
-
-In the same file, let the new login connect to its database. Add the line under `postgresql.pg_hba`, above the final `reject` line, or every connection from the app is refused:
+Edit `nerv/main/cluster/apps/shared/postgres/app/postgres-cluster.yaml`. Add a line under `postgresql.pg_hba`, above the final `reject` line, or every connection from the app is refused:
 
 ```yaml
 postgresql:
@@ -250,24 +241,35 @@ spec:
   owner: <app_name>
 ```
 
-### 4. Update Shared Postgres Kustomization
+### 4. Use the Password in the App
 
-Edit `nerv/main/cluster/apps/shared/postgres/app/kustomization.yaml`:
+In the app's `helmrelease.yaml`, read the password from the generated Secret:
 
 ```yaml
-resources:
-  # ... existing secrets ...
-  - postgres-<app>-user-secret.yaml
-  - postgres-cluster.yaml
-  - databases.yaml
+env:
+  DB_PASSWORD:
+    valueFrom:
+      secretKeyRef:
+        name: <app>-password
+        key: password
+  DATABASE_URL:
+    dependsOn: DB_PASSWORD  # must be defined first for $(DB_PASSWORD) to work
+    value: postgres://<app_name>:$(DB_PASSWORD)@postgres-apps-rw.apps.svc.cluster.local:5432/<app_name>
 ```
 
-### 5. Database Connection String
+Write `$(DB_PASSWORD)` with parentheses: Flux replaces `${...}` before Kubernetes sees it. If the app takes the user and password as separate settings, use `secretKeyRef` for each instead of building a URL.
 
-In your app's secret, use:
-```
-postgres://<app_name>:<password>@postgres-apps-rw.apps.svc.cluster.local:5432/<app_name>
-```
+The app's `ks.yaml` needs `dependsOn: shared-postgres`. On the first deploy the app may restart a few times with "password authentication failed" until Postgres has the new password.
+
+See `anby` for a working example.
+
+### Older Logins
+
+Most existing apps still have their login in `managed.roles` in `postgres-cluster.yaml`, with a SOPS-encrypted password. To move one:
+
+- Remove it from `managed.roles` in the same change that adds the `DatabaseRole`. If a login is in both, `managed.roles` wins and the `DatabaseRole` is ignored.
+- Carry over other settings, such as `connectionLimit`.
+- Switch the app to the generated Secret in the same change, and delete the old password Secret. The old password stops working at once, so expect about a minute of downtime.
 
 ## Secrets Management
 
