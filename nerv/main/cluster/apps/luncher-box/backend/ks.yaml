@@ -17,4 +17,5 @@ spec:
   timeout: 5m
   dependsOn:
     - name: gvisor
+    - name: shared-postgres
     - name: shared-redis

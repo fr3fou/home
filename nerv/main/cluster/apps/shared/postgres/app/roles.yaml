@@ -54,3 +54,18 @@ spec:
   login: true
   password:
     mode: generate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: luncherbox
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: luncherbox
+  login: true
+  # Enough for two pods during a rollout, at 10 connections each.
+  connectionLimit: 20
+  password:
+    mode: generate
