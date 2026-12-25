@@ -41,3 +41,16 @@ spec:
   login: true
   password:
     mode: generate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: prowlarr
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: prowlarr
+  login: true
+  password:
+    mode: generate
