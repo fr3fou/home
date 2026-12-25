@@ -48,12 +48,12 @@ spec:
               PGUSER:
                 valueFrom:
                   secretKeyRef:
-                    name: postgres-hardshift-user
+                    name: hardshift-password
                     key: username
               PGPASSWORD:
                 valueFrom:
                   secretKeyRef:
-                    name: postgres-hardshift-user
+                    name: hardshift-password
                     key: password
             probes:
               liveness: &probes

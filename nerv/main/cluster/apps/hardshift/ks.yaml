@@ -19,3 +19,4 @@ spec:
   dependsOn:
     - name: gvisor
     - name: redis-operator
+    - name: shared-postgres
