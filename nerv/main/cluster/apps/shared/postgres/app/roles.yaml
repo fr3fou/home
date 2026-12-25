@@ -28,3 +28,16 @@ spec:
   login: true
   password:
     mode: generate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: netronome
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: netronome
+  login: true
+  password:
+    mode: generate

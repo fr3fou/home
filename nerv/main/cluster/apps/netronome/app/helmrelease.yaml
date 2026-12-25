@@ -46,12 +46,12 @@ spec:
               NETRONOME__DB_USER:
                 valueFrom:
                   secretKeyRef:
-                    name: netronome-postgres
+                    name: netronome-password
                     key: username
               NETRONOME__DB_PASSWORD:
                 valueFrom:
                   secretKeyRef:
-                    name: netronome-postgres
+                    name: netronome-password
                     key: password
               NETRONOME__DB_SSLMODE: disable
             probes:
