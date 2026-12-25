@@ -15,3 +15,16 @@ spec:
   password:
     # No duration, so it never rotates: apps only read it when they start.
     mode: generate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: hardshift
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: hardshift
+  login: true
+  password:
+    mode: generate

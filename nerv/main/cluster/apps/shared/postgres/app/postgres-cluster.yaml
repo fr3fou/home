@@ -111,9 +111,3 @@ spec:
         superuser: false
         passwordSecret:
           name: postgres-pocket-id-user
-      - name: hardshift
-        ensure: present
-        login: true
-        superuser: false
-        passwordSecret:
-          name: postgres-hardshift-user
