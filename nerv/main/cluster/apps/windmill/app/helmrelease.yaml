@@ -105,8 +105,8 @@ spec:
           limits:
             memory: 512Mi
       baseDomain: wm.nerv.id
-      databaseUrlSecretName: windmill-db
-      databaseUrlSecretKey: DATABASE_URL
+      # DB_PASSWORD comes from extraEnv, which the chart puts before DATABASE_URL.
+      databaseUrl: postgresql://windmill:$(DB_PASSWORD)@postgres-apps-rw.apps.svc.cluster.local:5432/windmill?sslmode=require
       appReplicas: 1
       lspReplicas: 1
       workerGroups:
@@ -118,7 +118,13 @@ spec:
           containerSecurityContext: *containerSecurityContext
           # PID isolation is supported without an Enterprise NSJAIL license.
           # gVisor permits these namespaces without host privileges.
-          extraEnv: &workerIsolationEnv
+          extraEnv: &workerEnv
+            - &dbPassword
+              name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: windmill-password
+                  key: password
             - name: DISABLE_NSJAIL
               value: "true"
             - name: ENABLE_UNSHARE_PID
@@ -139,7 +145,7 @@ spec:
           automountServiceAccountToken: false
           podSecurityContext: *podSecurityContext
           containerSecurityContext: *containerSecurityContext
-          extraEnv: *workerIsolationEnv
+          extraEnv: *workerEnv
           volumeMounts: *tmpMount
           resources:
             requests:
@@ -148,6 +154,8 @@ spec:
             limits:
               memory: 1Gi
       app:
+        extraEnv:
+          - *dbPassword
         podSecurityContext: *podSecurityContext
         containerSecurityContext: *containerSecurityContext
         volumeMounts: *tmpMount
