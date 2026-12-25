@@ -85,14 +85,6 @@ spec:
         superuser: false
         passwordSecret:
           name: postgres-home-assistant-user
-      - name: luncherbox
-        ensure: present
-        login: true
-        superuser: false
-        # Enough for two pods during a rollout, at 10 connections each.
-        connectionLimit: 20
-        passwordSecret:
-          name: postgres-luncherbox-user
       - name: pocket_id
         ensure: present
         login: true
