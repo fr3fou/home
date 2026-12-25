@@ -38,25 +38,17 @@ spec:
               TZ: UTC
               PROWLARR__AUTH__METHOD: External
               PROWLARR__AUTH__REQUIRED: DisabledForLocalAddresses
-              PROWLARR__POSTGRES__HOST:
-                valueFrom:
-                  secretKeyRef:
-                    name: prowlarr-postgres
-                    key: host
+              PROWLARR__POSTGRES__HOST: postgres-apps-rw.apps.svc.cluster.local
               PROWLARR__POSTGRES__USER:
                 valueFrom:
                   secretKeyRef:
-                    name: prowlarr-postgres
+                    name: prowlarr-password
                     key: username
-              PROWLARR__POSTGRES__MAINDB:
-                valueFrom:
-                  secretKeyRef:
-                    name: prowlarr-postgres
-                    key: database
+              PROWLARR__POSTGRES__MAINDB: prowlarr
               PROWLARR__POSTGRES__PASSWORD:
                 valueFrom:
                   secretKeyRef:
-                    name: prowlarr-postgres
+                    name: prowlarr-password
                     key: password
               PROWLARR__AUTH__APIKEY:
                 valueFrom:
