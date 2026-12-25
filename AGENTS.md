@@ -265,11 +265,11 @@ See `anby` for a working example.
 
 ### Older Logins
 
-Most existing apps still have their login in `managed.roles` in `postgres-cluster.yaml`, with a SOPS-encrypted password. To move one:
+Pocket ID still has its login in `managed.roles` in `postgres-cluster.yaml`, with a SOPS-encrypted password. `windmill_user` and `windmill_admin` are there too, but they can't log in and have no password. To move a login:
 
 - Remove it from `managed.roles` in the same change that adds the `DatabaseRole`. If a login is in both, `managed.roles` wins and the `DatabaseRole` is ignored.
 - Carry over other settings, such as `connectionLimit`.
-- Switch the app to the generated Secret in the same change, and delete the old password Secret. The old password stops working at once, so expect about a minute of downtime.
+- Switch the app to the generated Secret in the same change, and delete the old password Secret. The old password stops working at once, so the app can't open new connections until it restarts with the new one.
 
 ## Secrets Management
 

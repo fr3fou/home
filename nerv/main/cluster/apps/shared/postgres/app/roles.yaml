@@ -1,7 +1,8 @@
 ---
 # Logins whose password the operator generates, in the Secret <name>-password
-# (keys: username, password, pgpass). The rest are still in managed.roles in
-# postgres-cluster.yaml; a role must never be in both.
+# (keys: username, password, pgpass). Pocket ID and the Windmill roles that
+# can't log in are still in managed.roles in postgres-cluster.yaml; a role must
+# never be in both.
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
