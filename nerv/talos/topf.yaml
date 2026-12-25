@@ -5,7 +5,7 @@ clusterEndpoint: https://192.168.1.11:6443
 # Renovate only opens the PR for these two - merging it changes nothing on the
 # nodes until the upgrade is run by hand.
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-kubernetesVersion: 1.36.8
+kubernetesVersion: 1.38.0
 # renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: 1.14.8
 
