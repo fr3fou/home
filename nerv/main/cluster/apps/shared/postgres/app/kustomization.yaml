@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - postgres-superuser-secret.yaml
   - postgres-windmill-user-secret.yaml
-  - postgres-home-assistant-user-secret.yaml
   - postgres-pocket-id-user-secret.yaml
   - postgres-cluster.yaml
   - roles.yaml

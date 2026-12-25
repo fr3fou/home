@@ -1,8 +1,8 @@
 default_config:
 
 recorder:
-  # Seed only: copied to /config on first install. The URL lives in /config/secrets.yaml.
-  db_url: !secret database_url
+  # Seed only: copied to /config on first install. The URL is set in the HelmRelease.
+  db_url: !env_var HOME_ASSISTANT_DB_URL
 
 automation: !include automations.yaml
 script: !include scripts.yaml

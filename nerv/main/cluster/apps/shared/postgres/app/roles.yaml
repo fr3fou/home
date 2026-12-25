@@ -69,3 +69,16 @@ spec:
   connectionLimit: 20
   password:
     mode: generate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: home-assistant
+  namespace: apps
+spec:
+  cluster:
+    name: postgres-apps
+  name: home_assistant
+  login: true
+  password:
+    mode: generate

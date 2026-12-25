@@ -39,6 +39,15 @@ spec:
               tag: 2026.12.3@sha256:d91ed8a341c85eb2ba9a3df305ebb8d3e906664107a37642d5c987b4f8a126a5
             env:
               TZ: UTC
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: home-assistant-password
+                    key: password
+              # Read by the recorder in /config/configuration.yaml
+              HOME_ASSISTANT_DB_URL:
+                dependsOn: DB_PASSWORD
+                value: postgresql://home_assistant:$(DB_PASSWORD)@postgres-apps-rw.apps.svc.cluster.local:5432/home_assistant
             probes:
               liveness:
                 enabled: false
