@@ -34,6 +34,34 @@ spec:
               UMASK: "022"
               QBITTORRENT__PORT: &port 8080
               QBITTORRENT__BT_PORT: &bittorrent-port 50413
+            lifecycle:
+              postStart:
+                exec:
+                  command:
+                    - /bin/sh
+                    - -ec
+                    - |
+                      # libtorrent can skip listener setup after a gVisor bind error.
+                      api=http://127.0.0.1:8080/api/v2
+                      for i in $(seq 1 60); do
+                        prefs=$(wget -T 3 -t 1 -qO- "$api/app/preferences" |
+                          jq -ce '{current_network_interface,current_interface_address,dht,listen_port}') && break
+                        sleep 1
+                      done
+                      # Only retry the default wildcard binding. Respect explicit interface settings.
+                      printf '%s\n' "$prefs" | jq -e '.current_network_interface == "" and .current_interface_address == ""' >/dev/null || exit 0
+                      port=$(printf '%s\n' "$prefs" | jq -r .listen_port)
+                      sleep 2
+                      nc -z -w 2 127.0.0.1 "$port" && exit 0
+                      set_pref() {
+                        wget -T 5 -t 2 -qO- --post-data="json=$1" "$api/app/setPreferences"
+                      }
+                      restore=$(printf '%s\n' "$prefs" | jq -c '{current_interface_address,dht}')
+                      trap 'set_pref "$restore"' EXIT
+                      set_pref '{"current_interface_address":"0.0.0.0","dht":false}'
+                      sleep 2
+                      set_pref "$restore"
+                      trap - EXIT
             probes:
               startup:
                 enabled: true
