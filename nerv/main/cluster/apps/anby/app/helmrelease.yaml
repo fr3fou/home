@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: ghcr.io/fr3fou/anby
-              tag: latest@sha256:b0554d457c84d878cceea454b07901ef39302d1db91ea4e24adc645a9583b2ae
+              tag: latest@sha256:5188e8848bca37cc4859826135785df301a4bb6eb89d2e21daf5b346945c5b8a
             env:
               HTTP_HOST: "0.0.0.0"
               HTTP_PORT: &port 8080
