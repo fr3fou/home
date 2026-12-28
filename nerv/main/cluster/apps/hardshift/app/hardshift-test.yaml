@@ -31,6 +31,7 @@ spec:
     metadata:
       labels: {app.kubernetes.io/name: hardshift-test}
     spec:
+      runtimeClassName: gvisor
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

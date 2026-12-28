@@ -59,6 +59,7 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
+      runtimeClassName: gvisor
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true

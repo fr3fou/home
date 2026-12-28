@@ -18,6 +18,7 @@ spec:
       retries: 5
   values:
     defaultPodOptions:
+      runtimeClassName: gvisor
       automountServiceAccountToken: false
 
     controllers:

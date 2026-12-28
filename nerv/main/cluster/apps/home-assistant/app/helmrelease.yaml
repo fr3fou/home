@@ -94,6 +94,7 @@ spec:
       # Co-located with HA because the config volume is ReadWriteOnce.
       code-server:
         pod:
+          runtimeClassName: gvisor
           affinity:
             podAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:

@@ -23,6 +23,7 @@ spec:
     controllers:
       prowlarr:
         pod:
+          runtimeClassName: gvisor
           securityContext:
             runAsUser: 568
             runAsGroup: 568
