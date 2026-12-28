@@ -34,6 +34,39 @@ spec:
               UMASK: "022"
               QBITTORRENT__PORT: &port 8080
               QBITTORRENT__BT_PORT: &bittorrent-port 50413
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  # Anby polls the Service. Keep partial startup snapshots out of its event stream.
+                  exec:
+                    command:
+                      - /bin/sh
+                      - -ec
+                      - |
+                        ls /nas/Downloads >/dev/null
+                        test -d /config/qBittorrent/BT_backup
+                        expected=$(find /config/qBittorrent/BT_backup -name '*.torrent' | wc -l)
+                        wget -qO- http://127.0.0.1:8080/api/v2/torrents/info |
+                          jq -e --argjson expected "$expected" '
+                            type == "array" and length >= $expected and
+                            ([.[] | select(.state == "missingFiles" or .state == "error")] | length) < 5
+                          ' >/dev/null
+                  periodSeconds: 10
+                  timeoutSeconds: 8
+                  failureThreshold: 24
+                  successThreshold: 1
+              readiness: &webui
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              liveness: *webui
             resources:
               requests:
                 cpu: 100m
@@ -45,11 +78,13 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
+      runtimeClassName: gvisor
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1001
-        runAsGroup: 1001
+        # Match the UID and GID assigned by the Downloads NFS export.
+        runAsUser: 977
+        runAsGroup: 988
         fsGroup: 1001
         fsGroupChangePolicy: OnRootMismatch
         supplementalGroups: [10000]
@@ -90,7 +125,7 @@ spec:
               - path: /configfiles
       config:
         enabled: true
-        existingClaim: qbittorrent-config
+        existingClaim: qbittorrent-config-gvisor
         globalMounts:
           - path: /config
       cache:

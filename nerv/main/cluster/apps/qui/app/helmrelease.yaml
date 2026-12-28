@@ -63,8 +63,9 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        # Match the UID and GID assigned by the Downloads NFS export.
+        runAsUser: 977
+        runAsGroup: 988
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: { type: RuntimeDefault }
@@ -88,7 +89,7 @@ spec:
     persistence:
       config:
         enabled: true
-        existingClaim: qui-config
+        existingClaim: qui-config-gvisor
         globalMounts:
           - path: /config
       media:
